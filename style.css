@@ -1,0 +1,126 @@
+/* style.css - DISEÑO ULTRA PREMIUM Y ALTO CONTRASTE */
+
+body {
+    background: #020617;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+#network-canvas {
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%;
+    z-index: 0; 
+    pointer-events: none;
+}
+
+/* Efecto Cristal Base */
+.glass-card {
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.text-glow {
+    text-shadow: 0 0 40px rgba(56, 189, 248, 0.5);
+}
+
+/* =========================================
+   DISEÑO DE PESTAÑAS (TABS) - CORREGIDO
+   ========================================= */
+
+/* Pestaña Activa: Gradiente brillante, texto blanco puro y sombra para resaltar */
+.tab-active {
+    background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+    color: #ffffff !important; 
+    box-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.5);
+    transform: scale(1.02);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4); /* Hace que las letras sean 100% legibles */
+}
+
+/* Pestañas Inactivas: Fondo sutil, texto gris claro */
+.tab-inactive {
+    background: rgba(15, 23, 42, 0.5);
+    color: #cbd5e1 !important; /* Gris claro (Slate 300) para mejor lectura */
+    border: 1px solid transparent;
+}
+
+/* Efecto al pasar el ratón por las inactivas */
+.tab-inactive:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+}
+
+/* ========================================= */
+
+/* Certificados: Efecto Premium al hacer hover */
+.premium-cert-row {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    border-radius: 2rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+.premium-cert-row:hover {
+    border-color: rgba(14, 165, 233, 0.6);
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px -10px rgba(14, 165, 233, 0.2);
+}
+
+.premium-cert-row img {
+    width: 100%;
+    height: auto;
+    max-height: 500px;
+    object-fit: cover;
+}
+
+/* Animaciones de entrada */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-up {
+    animation: fadeInUp 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+/* Barra de desplazamiento elegante */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #020617; }
+::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #0ea5e9; }
+
+
+
+@media print {
+    /* Ocultar elementos innecesarios en el PDF */
+    canvas, #btn-admin, #admin-panel, #image-viewer, .flex.p-2.bg-slate-950\/40, button {
+        display: none !important;
+    }
+    body {
+        background: white !important;
+        color: black !important;
+    }
+    .glass-card {
+        background: white !important;
+        border: 1px solid #ddd !important;
+        color: black !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+    }
+    .text-white, .text-slate-200, .text-slate-300, .text-slate-400 {
+        color: black !important;
+    }
+    .text-sky-400, .text-emerald-400 {
+        color: #0284c7 !important;
+    }
+}

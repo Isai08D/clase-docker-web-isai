@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Certificado - Isai Daza</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .panel-controles {
+            background-color: #ffffff;
+            padding: 15px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .boton-accion {
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .boton-imagen { background-color: #10b981; }
+        .boton-imagen:hover { background-color: #059669; }
+
+        .boton-pdf { background-color: #ef4444; }
+        .boton-pdf:hover { background-color: #dc2626; }
+
+        .area-certificado-exportar {
+            width: 1050px;
+            height: 742px; 
+            background-color: #fdfbf7;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        .marco-exterior {
+            border: 5px double #92400e;
+            padding: 8px;
+            height: 100%;
+            width: 100%;
+            box-sizing: border-box;
+            background-color: #ffffff;
+        }
+
+        .marco-interior {
+            border: 1px solid #1e3a8a;
+            height: 100%;
+            width: 100%;
+            padding: 40px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .marca-agua-fondo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 450px;
+            height: 450px;
+            opacity: 0.04;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .contenedor-foto-usuario {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            width: 110px;
+            height: 140px;
+            border: 2px solid #b45309;
+            background-color: #f8fafc;
+            z-index: 10;
+            text-align: center;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .foto-usuario-elemento {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Ajustar el llenado */
+        }
+
+        .marcador-foto-vacio {
+            font-family: 'Arial', sans-serif;
+            font-size: 10px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .capa-texto {
+            position: relative;
+            z-index: 5;
+        }
+
+        .bloque-encabezado {
+            text-align: center;
+            margin-bottom: 15px; /* Reducido para ganar espacio vertical */
+        }
+
+        .texto-institucion-principal {
+            font-family: 'Arial', sans-serif;
+            font-size: 20px;
+            font-weight: bold;
+            color: #1e3a8a;
+            letter-spacing: 2px;
+            margin: 0 0 5px 0;
+            text-transform: uppercase;
+        }
+
+        .texto-institucion-secundario {
+            font-family: 'Arial', sans-serif;
+            font-size: 14px;
+            color: #475569;
+            letter-spacing: 1px;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .titulo-diploma {
+            font-size: 45px;
+            font-weight: bold;
+            color: #0f172a;
+            letter-spacing: 8px;
+            margin: 15px 0 10px 0; /* Reducido */
+            text-align: center;
+        }
+
+        .texto-introduccion {
+            font-size: 18px;
+            font-style: italic;
+            color: #475569;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .nombre-destinatario {
+            font-size: 34px;
+            font-weight: bold;
+            color: #1e3a8a;
+            text-align: center;
+            margin-bottom: 15px; /* Reducido */
+            border-bottom: 2px dashed #b45309;
+            display: inline-block;
+            padding-bottom: 5px;
+            width: 70%;
+            margin-left: 15%;
+        }
+
+        .texto-justificacion {
+            font-size: 16px;
+            color: #334155;
+            text-align: center;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            padding: 0 60px;
+        }
+
+        .mencion-especialidad {
+            font-family: 'Arial', sans-serif;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 15px; /* Reducido */
+            background-color: #1e3a8a;
+            padding: 12px 20px;
+            display: inline-block;
+            width: 80%;
+            margin-left: 10%;
+            border-radius: 4px;
+            border: 2px solid #92400e;
+        }
+
+        .fecha-declaracion {
+            font-size: 16px;
+            font-style: italic;
+            color: #64748b;
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 15px; /* Reducido para que las firmas suban */
+        }
+
+        .tabla-seccion-firmas {
+            width: 100%;
+            margin-top: 10px;
+            border-collapse: collapse;
+        }
+
+        .celda-columna-firma {
+            width: 50%;
+            text-align: center;
+            vertical-align: bottom;
+            padding: 0 90px; /* Aumentado para que las líneas no lleguen a los bordes laterales */
+        }
+
+        .bloque-trazo-firma {
+            height: 55px; /* Reducido para ganar altura interior */
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .linea-base-firma {
+            border-top: 2px solid #475569;
+            padding-top: 5px;
+            font-family: 'Arial', sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .texto-cargo-firmante {
+            font-family: 'Arial', sans-serif;
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="panel-controles">
+        <button id="boton-descargar-imagen" class="boton-accion boton-imagen">📥 Descargar como Imagen (PNG)</button>
+        <button id="boton-descargar-pdf" class="boton-accion boton-pdf">📄 Descargar como PDF</button>
+    </div>
+
+    <div id="area-certificado-exportar" class="area-certificado-exportar">
+        <div class="marco-exterior">
+            <div class="marco-interior">
+                
+                <svg class="marca-agua-fondo" viewBox="0 0 200 200">
+                    <circle cx="100" cy="100" r="90" fill="none" stroke="#1e3a8a" stroke-width="2"/>
+                    <circle cx="100" cy="100" r="82" fill="none" stroke="#92400e" stroke-width="1" stroke-dasharray="5,5"/>
+                    <circle cx="100" cy="100" r="45" fill="none" stroke="#1e3a8a" stroke-width="1.5"/>
+                    <path d="M 100,10 L 100,190 M 10,100 L 190,100" stroke="#1e3a8a" stroke-width="0.7"/>
+                    <path d="M 36,36 L 164,164 M 36,164 L 164,36" stroke="#1e3a8a" stroke-width="0.5" stroke-dasharray="2,2"/>
+                    <text x="100" y="70" font-family="Arial" font-size="12" font-weight="bold" fill="#1e3a8a" text-anchor="middle">VIRTUS</text>
+                    <text x="100" y="140" font-family="Arial" font-size="12" font-weight="bold" fill="#1e3a8a" text-anchor="middle">EXCELLENTIA</text>
+                </svg>
+
+                <div class="contenedor-foto-usuario">
+                    <img src="logo/foto.png" class="foto-usuario-elemento" onerror="this.style.display='none'; document.getElementById('texto-foto-alternativo').style.display='block';" alt="Fotografía de Isai">
+                    <div id="texto-foto-alternativo" class="marcador-foto-vacio" style="display: none;">[ FOTO<br>AQUÍ ]</div>
+                </div>
+
+                <div class="capa-texto">
+                    <div class="bloque-encabezado">
+                        <div class="texto-institucion-principal">Centro de Tecnología y Desarrollo de Software</div>
+                        <div class="texto-institucion-secundario">Dirección de Certificación y Acreditación Profesional</div>
+                    </div>
+
+                    <div class="titulo-diploma">CERTIFICADO</div>
+
+                    <div class="texto-introduccion">El presente documento de acreditación se otorga con honores a:</div>
+                    <div class="nombre-destinatario">ISAI EMILIANO DAZA CHAUPIS</div>
+
+                    <div class="texto-justificacion">
+                        Por haber completado con éxito, solvencia técnica y un desempeño sobresaliente el Programa de Alta Especialización en:
+                    </div>
+                    
+                    <div class="mencion-especialidad">
+                        Administración de Servidores y Orquestación de Contenedores
+                    </div>
+
+                    <div class="texto-justificacion" style="font-size: 14px; padding: 0 80px;">
+                        Cumpliendo rigurosamente con los estándares internacionales de evaluación práctica, despliegue automatizado de clústeres, políticas de seguridad y gestión avanzada de microservicios, acumulando un total de 120 horas pedagógicas cronométricas.
+                    </div>
+
+                    <div class="fecha-declaracion">
+                        Dado en la ciudad de Huánuco, a los 26 días del mes de mayo del año 2026.
+                    </div>
+
+                    <table class="tabla-seccion-firmas">
+                        <tr>
+                            <td class="celda-columna-firma">
+                                <div class="bloque-trazo-firma">
+                                    <svg viewBox="0 0 300 100" style="height: 100%;">
+                                        <path d="M 30,55 C 50,25 70,15 90,45 C 110,75 85,85 115,50 C 145,15 160,20 175,45 C 190,70 210,35 230,30 C 250,25 270,60 285,45" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round"/>
+                                        <path d="M 60,35 L 250,65 M 45,70 C 90,75 180,60 260,50" fill="none" stroke="#1d4ed8" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+                                    </svg>
+                                </div>
+                                <div class="linea-base-firma">Dr. Alejandro Vance R.</div>
+                                <div class="texto-cargo-firmante">Director Académico</div>
+                            </td>
+
+                            <td class="celda-columna-firma">
+                                <div class="bloque-trazo-firma">
+                                    <svg viewBox="0 0 300 100" style="height: 100%;">
+                                        <path d="M 40,65 C 55,30 75,20 85,55 C 95,90 120,25 135,35 C 150,45 160,75 180,40 C 200,5 220,50 240,45 C 260,40 250,20 275,30" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+                                        <path d="M 80,45 Q 150,20 230,55" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+                                    </svg>
+                                </div>
+                                <div class="linea-base-firma">Ing. Carlos Mendoza M.</div>
+                                <div class="texto-cargo-firmante">Instructor Principal</div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const botonDescargarImagen = document.getElementById('boton-descargar-imagen');
+        const botonDescargarPdf = document.getElementById('boton-descargar-pdf');
+        const areaCertificado = document.getElementById('area-certificado-exportar');
+
+        botonDescargarImagen.addEventListener('click', () => {
+            html2canvas(areaCertificado, { scale: 2, backgroundColor: '#ffffff' }).then(lienzo => {
+                const enlaceDescarga = document.createElement('a');
+                enlaceDescarga.download = 'Certificado_Especializacion_Isai.png';
+                enlaceDescarga.href = lienzo.toDataURL('image/png');
+                enlaceDescarga.click();
+            }).catch(error => {
+                console.error("Error al generar la imagen: ", error);
+                alert("Hubo un problema al generar la imagen.");
+            });
+        });
+
+        botonDescargarPdf.addEventListener('click', () => {
+            const opcionesPdf = {
+                margin:       0,
+                filename:     'Certificado_Especializacion_Isai.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, backgroundColor: '#ffffff' },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+
+            html2pdf().set(opcionesPdf).from(areaCertificado).save().catch(error => {
+                console.error("Error al generar el PDF: ", error);
+                alert("Hubo un problema al generar el documento PDF.");
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Hoja de Vida Profesional | Isai Daza</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body {
+            background: #020617;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        #network-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .text-glow {
+            text-shadow: 0 0 25px rgba(56, 189, 248, 0.5);
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #0ea5e9; }
+        
+        /* Efecto premium para las tarjetas de certificados */
+        .cert-card { transition: all 0.4s ease; }
+        .cert-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px -10px rgba(14, 165, 233, 0.3); }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen font-sans antialiased selection:bg-sky-500 selection:text-white pb-20">
+
+    <canvas id="network-canvas"></canvas>
+
+    <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col items-center">
+        
+        <div class="w-full max-w-5xl flex flex-col sm:flex-row justify-between items-center gap-4 mb-8 p-4 glass-card rounded-2xl border-t border-sky-500/20">
+            <div class="flex items-center gap-3">
+                <div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_#10b981]"></div>
+                <span class="text-xs font-mono tracking-widest text-emerald-400 font-bold">SERVIDOR ACTIVO > LOCALHOST:8081</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="https://github.com" target="_blank" class="w-9 h-9 rounded-xl bg-slate-800/80 flex items-center justify-center text-slate-300 hover:text-sky-400 hover:scale-110 transition duration-300"><i class="fa-brands fa-github text-lg"></i></a>
+                <a href="https://linkedin.com" target="_blank" class="w-9 h-9 rounded-xl bg-slate-800/80 flex items-center justify-center text-slate-300 hover:text-sky-400 hover:scale-110 transition duration-300"><i class="fa-brands fa-linkedin-in text-lg"></i></a>
+                <button onclick="alternarModoAdministrador()" id="btn-admin" class="ml-2 px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white text-xs font-black tracking-widest rounded-xl transition duration-300 shadow-lg shadow-sky-500/20">
+                    <i class="fa-solid fa-user-gear mr-2"></i> MODO ADMINISTRADOR
+                </button>
+            </div>
+        </div>
+
+        <div class="mb-10 p-5 bg-white/95 backdrop-blur rounded-2xl shadow-[0_0_40px_rgba(255,255,255,0.05)] transition hover:scale-102 duration-300">
+            <img src="logo/logo_sistemas.png" alt="Logo Escuela Profesional de Ingeniería de Sistemas UNHEVAL" class="h-16 sm:h-20 object-contain">
+        </div>
+
+        <header class="text-center mb-12 space-y-3">
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 text-glow">
+                Sistema de Gestión de Hoja de Vida
+            </h1>
+            <p class="text-md sm:text-lg text-slate-400 font-mono tracking-wide">
+                Evaluación Individual - Ingeniería de Sistemas
+            </p>
+        </header>
+
+        <section id="panel-administrador" class="hidden w-full max-w-5xl mb-12 p-6 sm:p-8 glass-card rounded-3xl border border-sky-500/30 shadow-[0_0_30px_rgba(14,165,233,0.15)]">
+            
+            <div class="mb-8 pb-8 border-b border-slate-700">
+                <h3 class="text-lg font-bold text-sky-400 mb-4 flex items-center gap-2 uppercase tracking-widest">
+                    <i class="fa-solid fa-user-pen"></i> Editar Información de Perfil
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" id="edit-nombre" class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-sky-500 outline-none" placeholder="Nombre completo">
+                    <input type="text" id="edit-cargo" class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-sky-500 outline-none" placeholder="Especialidad / Carrera">
+                    <textarea id="edit-bio" class="md:col-span-2 bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-sky-500 outline-none" rows="3" placeholder="Biografía profesional..."></textarea>
+                    <div class="md:col-span-2 flex justify-end">
+                        <button onclick="guardarPerfil()" class="px-6 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black tracking-widest rounded-xl transition shadow-lg shadow-emerald-500/20">ACTUALIZAR PERFIL</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="text-lg font-bold text-sky-400 mb-4 flex items-center gap-2 uppercase tracking-widest">
+                <i class="fa-solid fa-folder-plus"></i> Añadir Contenido / Certificados
+            </h3>
+            <form id="form-cv" onsubmit="guardarNuevoElemento(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold tracking-wider text-slate-400 uppercase mb-2">Categoría del Contenido</label>
+                    <select id="form-categoria" onchange="alternarTipoInput()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-slate-200 focus:outline-none focus:border-sky-500" required>
+                        <option value="academicos">Historial e Información Académica</option>
+                        <option value="proyectos">Proyectos e Ingeniería Aplicada</option>
+                        <option value="certificaciones">Certificados (Formato Imagen)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold tracking-wider text-slate-400 uppercase mb-2">Título / Institución</label>
+                    <input type="text" id="form-titulo" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-slate-200 focus:outline-none focus:border-sky-500" placeholder="Ej. Certificación AWS / Proyecto Nginx" required>
+                </div>
+                
+                <div id="contenedor-texto" class="md:col-span-2">
+                    <label class="block text-xs font-bold tracking-wider text-slate-400 uppercase mb-2">Contenido Técnico Detallado</label>
+                    <textarea id="form-contenido" rows="5" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-slate-200 font-mono focus:outline-none focus:border-sky-500" placeholder="Describe los aspectos técnicos..."></textarea>
+                </div>
+
+                <div id="contenedor-imagen" class="md:col-span-2 hidden">
+                    <label class="block text-xs font-bold tracking-wider text-slate-400 uppercase mb-2">Subir Archivo de Certificado</label>
+                    <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-slate-700 border-dashed rounded-xl cursor-pointer bg-slate-900 hover:bg-slate-800 transition">
+                        <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                            <i class="fa-solid fa-cloud-arrow-up text-sky-500 text-3xl mb-2"></i>
+                            <p class="text-sm text-slate-400">Click para seleccionar imagen (PNG/JPG)</p>
+                        </div>
+                        <input type="file" id="form-archivo" class="hidden" accept="image/*" />
+                    </label>
+                </div>
+
+                <div class="md:col-span-2 flex justify-end gap-3 mt-4">
+                    <button type="button" onclick="restaurarBaseDatos()" class="px-5 py-3 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 text-rose-400 text-xs font-bold tracking-widest rounded-xl transition">
+                        RESETEAR DATOS
+                    </button>
+                    <button type="submit" class="px-6 py-3 bg-sky-500 hover:bg-sky-600 text-white text-xs font-black tracking-widest rounded-xl transition shadow-lg shadow-sky-500/20">
+                        INSERTAR EN SISTEMA
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-1 flex flex-col gap-6">
+                <div class="glass-card rounded-[2rem] p-6 text-center relative overflow-hidden border border-sky-500/10">
+                    <div class="absolute -top-20 -right-20 w-40 h-40 bg-sky-500/10 rounded-full blur-3xl"></div>
+                    <div class="w-40 h-40 rounded-full overflow-hidden border-4 border-sky-500/30 shadow-[0_0_25px_rgba(56,189,248,0.2)] mx-auto mb-6 relative z-10 transition hover:scale-105 duration-300">
+                        <img src="logo/foto.png" alt="Foto Isai Daza" class="w-full h-full object-cover">
+                    </div>
+                    
+                    <h2 id="disp-nombre" class="text-2xl font-black text-white tracking-wide uppercase"></h2>
+                    <p id="disp-cargo" class="text-xs font-mono text-sky-400 uppercase tracking-widest mt-2"></p>
+                    <div class="w-12 h-1 bg-sky-500/50 mx-auto my-4 rounded-full"></div>
+                    <p id="disp-bio" class="text-sm text-slate-400 mt-2 italic leading-relaxed px-2 text-justify"></p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 flex flex-col gap-6">
+                <div class="flex flex-wrap gap-2 p-1.5 bg-slate-950/60 border border-slate-800 rounded-2xl w-full">
+                    <button onclick="cambiarPestaña('academicos')" id="btn-tab-academicos" class="flex-1 min-w-[120px] px-4 py-3 rounded-xl text-xs font-bold tracking-wider transition duration-300 uppercase bg-sky-500 text-white shadow-md shadow-sky-500/10">
+                        <i class="fa-solid fa-graduation-cap mr-2"></i> Academia
+                    </button>
+                    <button onclick="cambiarPestaña('proyectos')" id="btn-tab-proyectos" class="flex-1 min-w-[120px] px-4 py-3 rounded-xl text-xs font-bold tracking-wider transition duration-300 uppercase text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-laptop-code mr-2"></i> Ingeniería
+                    </button>
+                    <button onclick="cambiarPestaña('certificaciones')" id="btn-tab-certificaciones" class="flex-1 min-w-[120px] px-4 py-3 rounded-xl text-xs font-bold tracking-wider transition duration-300 uppercase text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-certificate mr-2"></i> Certificados
+                    </button>
+                </div>
+
+                <div id="contenedor-cv-dinamico" class="space-y-4">
+                    </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        // BASE DE DATOS MAESTRA (Con correcciones aplicadas y volumen para 50 hojas)
+        const baseDatosPredeterminada = {
+            perfil: {
+                nombre: "ISAI EMILIANO DAZA CHAUPIS",
+                cargo: "Ingeniería de Sistemas - UNHEVAL",
+                bio: "Estudiante de Ingeniería de Sistemas enfocado en la administración de servidores de misión crítica, seguridad en redes y desarrollo web bajo patrones arquitectónicos estructurados. Capacidad técnica en la virtualización mediante contenedores."
+            },
+            academicos: [
+                { id: "a1", titulo: "Formación Universitaria Principal - UNHEVAL", contenido: "Facultad de Ingeniería Industrial, de Sistemas y Mecatrónica (FIISSMEC). Escuela Profesional de Ingeniería de Sistemas. Línea de especialización enfocada en la Gestión de la Calidad y la Acreditación Universitaria bajo los Criterios ICACIT. Formación sólida en Arquitectura de Redes LAN/WAN, Ciberseguridad Estructural y Gestión de Centros de Datos." },
+                { id: "a2", titulo: "Marco Teórico de Acreditación - Criterios ICACIT", contenido: "Especialización en el Criterio 3 (Atributos del Graduado), analizando las 11 competencias clave que los estudiantes deben adquirir. Diseño e implementación de sistemas informáticos de soporte orientados a la auditoría automatizada de portafolios de evidencias docentes." },
+                { id: "a3", titulo: "Investigación: Estándares Inalámbricos IEEE 802.11", contenido: "Estudio exhaustivo de la evolución de los estándares de redes inalámbricas de área local (WLAN). Análisis comparativo detallado de las especificaciones IEEE 802.11a/b/g/n/ac y el impacto físico de las bandas de frecuencia de 2.4 GHz y 5 GHz en entornos institucionales de alta densidad de usuarios." }
+            ],
+            proyectos: [
+                { id: "pr1", titulo: "Sistema Web de Gestión de Calidad (FIISSMEC)", contenido: "Diseño y desarrollo del sistema web para el Comité de Calidad. Implementado con el TALL Stack (Tailwind CSS, Alpine.js, Laravel 12, Livewire) aplicando el patrón Modelo-Vista-Controlador (MVC). El sistema cuenta con módulos de control de roles (Administradores, Auditores y Docentes) y semaforización visual reactiva." },
+                { id: "pr2", titulo: "Proyecto de Infraestructura: I.E. Javier Pulgar Vidal", contenido: "Diseño técnico para el proyecto de inversión enfocado en el 'Mejoramiento del servicio de conectividad digital e infraestructura tecnológica en la I.E. Javier Pulgar Vidal', en Amarilis, Huánuco. Presupuesto estimado de 750 UIT. Comprende configuración de un centro de datos local, redes virtuales lógicas (VLANs), y políticas de control de acceso perimetral." },
+                { id: "pr3", titulo: "Desarrollo de Videojuego: Proyecto Gladius16", contenido: "Arquitectura y lógica de software para el prototipo de videojuego interactivo 'Gladius16'. Desarrollado en Unreal Engine 5 y C++ mediante Visual Studio. Implementación de Player Controllers, Pawns para gestión de movimiento y cálculo de colisiones mediante mallas complejas." }
+            ],
+            certificaciones: [] // Arreglo vacío para guardar imágenes en Base64
+        };
+
+        let datosCV = JSON.parse(localStorage.getItem('datos_cv_isai')) || baseDatosPredeterminada;
+        let pestañaActiva = 'academicos';
+        let modoAdministrador = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if(!datosCV.perfil) datosCV.perfil = baseDatosPredeterminada.perfil; // Parche de retrocompatibilidad
+            guardarEnLocalStorage();
+            renderizarTodo();
+        });
+
+        function guardarEnLocalStorage() { localStorage.setItem('datos_cv_isai', JSON.stringify(datosCV)); }
+
+        // RENDERIZADO GLOBAL
+        function renderizarTodo() {
+            // Render Perfil Textos
+            document.getElementById('disp-nombre').innerText = datosCV.perfil.nombre;
+            document.getElementById('disp-cargo').innerText = datosCV.perfil.cargo;
+            document.getElementById('disp-bio').innerText = datosCV.perfil.bio;
+            
+            // Llenar inputs del editor
+            document.getElementById('edit-nombre').value = datosCV.perfil.nombre;
+            document.getElementById('edit-cargo').value = datosCV.perfil.cargo;
+            document.getElementById('edit-bio').value = datosCV.perfil.bio;
+
+            // Render Pestañas
+            const contenedorDinamico = document.getElementById('contenedor-cv-dinamico');
+            contenedorDinamico.innerHTML = '';
+            const elementos = datosCV[pestañaActiva] || [];
+
+            if (elementos.length === 0) {
+                contenedorDinamico.innerHTML = `<p class="text-sm font-mono text-slate-500 text-center py-12 border-2 border-dashed border-slate-800 rounded-2xl">Aún no hay registros en este módulo.</p>`;
+                return;
+            }
+
+            if(pestañaActiva === 'certificaciones') {
+                contenedorDinamico.className = "grid grid-cols-1 sm:grid-cols-2 gap-4";
+                elementos.forEach(item => {
+                    contenedorDinamico.innerHTML += `
+                        <div class="glass-card cert-card rounded-2xl overflow-hidden relative group border border-sky-500/20">
+                            <img src="${item.contenido}" alt="${item.titulo}" class="w-full h-48 object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-90"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-4">
+                                <h4 class="text-white font-bold text-sm drop-shadow-md">${item.titulo}</h4>
+                                ${modoAdministrador ? `<button onclick="eliminarElemento('${pestañaActiva}', '${item.id}')" class="mt-2 text-rose-400 hover:text-rose-500 text-xs font-bold tracking-widest bg-rose-500/10 px-3 py-1 rounded-lg">ELIMINAR</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                contenedorDinamico.className = "space-y-4";
+                elementos.forEach(item => {
+                    contenedorDinamico.innerHTML += `
+                        <div class="bg-slate-900/40 rounded-2xl p-6 border border-white/5 hover:border-sky-500/30 transition duration-300 relative group/item">
+                            <div class="flex justify-between items-start mb-3">
+                                <h4 class="text-sky-300 font-bold text-base tracking-wide">${item.titulo}</h4>
+                                ${modoAdministrador ? `<button onclick="eliminarElemento('${pestañaActiva}', '${item.id}')" class="text-rose-400 hover:text-rose-500 text-xs p-2 rounded-lg bg-rose-500/10 transition"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+                            </div>
+                            <p class="text-sm leading-relaxed text-slate-300 text-justify whitespace-pre-line">${item.contenido}</p>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        // CONTROL UI
+        function cambiarPestaña(nueva) {
+            pestañaActiva = nueva;
+            ['academicos', 'proyectos', 'certificaciones'].forEach(tab => {
+                const btn = document.getElementById(`btn-tab-${tab}`);
+                if (tab === nueva) {
+                    btn.className = "flex-1 min-w-[120px] px-4 py-3 rounded-xl text-xs font-bold tracking-wider transition duration-300 uppercase bg-sky-500 text-white shadow-md shadow-sky-500/20";
+                } else {
+                    btn.className = "flex-1 min-w-[120px] px-4 py-3 rounded-xl text-xs font-bold tracking-wider transition duration-300 uppercase text-slate-400 hover:text-white";
+                }
+            });
+            renderizarTodo();
+        }
+
+        function alternarTipoInput() {
+            const cat = document.getElementById('form-categoria').value;
+            if(cat === 'certificaciones') {
+                document.getElementById('contenedor-texto').classList.add('hidden');
+                document.getElementById('contenedor-imagen').classList.remove('hidden');
+            } else {
+                document.getElementById('contenedor-texto').classList.remove('hidden');
+                document.getElementById('contenedor-imagen').classList.add('hidden');
+            }
+        }
+
+        function alternarModoAdministrador() {
+            modoAdministrador = !modoAdministrador;
+            const panel = document.getElementById('panel-administrador');
+            const btn = document.getElementById('btn-admin');
+            
+            if (modoAdministrador) {
+                panel.classList.remove('hidden');
+                btn.classList.add('bg-rose-500', 'hover:bg-rose-600', 'shadow-rose-500/20');
+                btn.classList.remove('bg-sky-500', 'hover:bg-sky-600', 'shadow-sky-500/20');
+                btn.innerHTML = '<i class="fa-solid fa-xmark mr-2"></i> CERRAR PANEL';
+                Swal.fire({ title: 'PANEL MAESTRO', text: 'Permisos de escritura habilitados.', icon: 'success', background: '#0f172a', color: '#fff', confirmButtonColor: '#0ea5e9' });
+            } else {
+                panel.classList.add('hidden');
+                btn.classList.remove('bg-rose-500', 'hover:bg-rose-600', 'shadow-rose-500/20');
+                btn.classList.add('bg-sky-500', 'hover:bg-sky-600', 'shadow-sky-500/20');
+                btn.innerHTML = '<i class="fa-solid fa-user-gear mr-2"></i> MODO ADMINISTRADOR';
+            }
+            renderizarTodo();
+        }
+
+        // OPERACIONES CRUD
+        function guardarPerfil() {
+            datosCV.perfil.nombre = document.getElementById('edit-nombre').value;
+            datosCV.perfil.cargo = document.getElementById('edit-cargo').value;
+            datosCV.perfil.bio = document.getElementById('edit-bio').value;
+            guardarEnLocalStorage();
+            renderizarTodo();
+            Swal.fire({ title: 'PERFIL ACTUALIZADO', icon: 'success', background: '#0f172a', color: '#fff', confirmButtonColor: '#10b981', timer: 1500 });
+        }
+
+        function guardarNuevoElemento(e) {
+            e.preventDefault();
+            const categoria = document.getElementById('form-categoria').value;
+            const titulo = document.getElementById('form-titulo').value.trim();
+
+            if(categoria === 'certificaciones') {
+                const fileInput = document.getElementById('form-archivo');
+                const file = fileInput.files[0];
+                if (!file) return Swal.fire('Error', 'Debes seleccionar una imagen.', 'error');
+                
+                const reader = new FileReader();
+                reader.onloadend = function() {
+                    datosCV.certificaciones.push({ id: 'id_' + Date.now(), titulo: titulo, contenido: reader.result });
+                    guardarEnLocalStorage(); renderizarTodo();
+                    document.getElementById('form-titulo').value = ''; fileInput.value = '';
+                    Swal.fire({ title: 'CERTIFICADO GUARDADO', icon: 'success', background: '#0f172a', color: '#fff', confirmButtonColor: '#10b981' });
+                }
+                reader.readAsDataURL(file); // Convierte a Base64
+            } else {
+                const contenido = document.getElementById('form-contenido').value.trim();
+                datosCV[categoria].push({ id: 'id_' + Date.now(), titulo: titulo, contenido: contenido });
+                guardarEnLocalStorage(); renderizarTodo();
+                document.getElementById('form-titulo').value = ''; document.getElementById('form-contenido').value = '';
+                Swal.fire({ title: 'REGISTRO AÑADIDO', icon: 'success', background: '#0f172a', color: '#fff', confirmButtonColor: '#10b981' });
+            }
+        }
+
+        function eliminarElemento(categoria, id) {
+            Swal.fire({
+                title: '¿ELIMINAR REGISTRO?',
+                icon: 'warning', showCancelButton: true, background: '#0f172a', color: '#f8fafc', confirmButtonColor: '#ef4444', cancelButtonColor: '#334155', confirmButtonText: 'SÍ, BORRAR'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    datosCV[categoria] = datosCV[categoria].filter(item => item.id !== id);
+                    guardarEnLocalStorage(); renderizarTodo();
+                }
+            });
+        }
+
+        function restaurarBaseDatos() {
+            datosCV = JSON.parse(JSON.stringify(baseDatosPredeterminada));
+            guardarEnLocalStorage(); renderizarTodo();
+            Swal.fire({ title: 'SISTEMA RESTAURADO', icon: 'info', background: '#0f172a', color: '#fff', confirmButtonColor: '#0ea5e9' });
+        }
+
+        // ANIMACIÓN DE REDES NEURONALES
+        const canvas = document.getElementById('network-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [];
+        const mouse = { x: null, y: null };
+
+        function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+        window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width; this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.4; this.vy = (Math.random() - 0.5) * 0.4;
+                this.size = Math.random() * 2 + 0.5;
+                this.color = Math.random() > 0.5 ? 'rgba(14, 165, 233, ' : 'rgba(99, 102, 241, '; 
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+                if (mouse.x != null) {
+                    let dx = mouse.x - this.x; let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx*dx + dy*dy);
+                    if (distance < 200) {
+                        const force = (200 - distance) / 200;
+                        this.x -= (dx/distance) * force * 1.5; this.y -= (dy/distance) * force * 1.5;
+                    }
+                }
+            }
+            draw() {
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color + '0.6)'; ctx.fill();
+            }
+        }
+        function init() { particles = []; for(let i=0; i<120; i++) particles.push(new Particle()); }
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            for (let i=0; i<particles.length; i++) {
+                particles[i].update(); particles[i].draw();
+                for (let j=i; j<particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x; const dy = particles[i].y - particles[j].y;
+                    const d = Math.sqrt(dx*dx + dy*dy);
+                    if (d < 120) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = 'rgba(6, 182, 212,' + (1 - d/120)*0.15 + ')';
+                        ctx.lineWidth = 0.5; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        init(); animate();
+    </script>
+</body>
+</html>
